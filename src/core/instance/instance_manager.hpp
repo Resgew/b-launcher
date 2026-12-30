@@ -82,6 +82,11 @@ struct instance
 std::string_view isolation_name (isolation_mode mode) noexcept;
 std::optional<isolation_mode> parse_isolation (std::string_view text) noexcept;
 
+std::string display_note (std::string_view notes);
+std::string display_name (const instance &value);
+std::string title_with_id (const instance &value);
+bool matches_name (const instance &value, std::string_view query);
+
 // The file beside an instance's version json that holds its settings.
 inline constexpr std::string_view settings_file = "blb-instance.json";
 

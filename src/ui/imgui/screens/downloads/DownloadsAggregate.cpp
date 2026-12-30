@@ -204,7 +204,7 @@ namespace DownloadsScreen::detail {
                             8.0f);
             if (scopeHovered && !open) {
                 if (const Instances::Entry* entry = Instances::find(state.target)) {
-                    Page::tooltip(entry->info.id, scopeX, innerY, scopeW, inner);
+                    Page::tooltip(Instances::displayName(*entry), scopeX, innerY, scopeW, inner);
                 }
             }
 

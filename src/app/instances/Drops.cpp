@@ -447,7 +447,7 @@ namespace Drops {
 
         std::string instanceName(const std::string& key) {
             const Instances::Entry* entry = Instances::find(key);
-            return entry != nullptr ? entry->info.id : std::string();
+            return entry != nullptr ? Instances::displayName(*entry) : std::string();
         }
 
         void openModpack(const Item& item) {
@@ -518,7 +518,7 @@ namespace Drops {
                     }
                 } else {
                     Notices::add(Notices::Kind::Failed,
-                                 I18n::trf("instances.drops.no_mod_loader", entry->info.id), 5000);
+                                 I18n::trf("instances.drops.no_mod_loader", Instances::displayName(*entry)), 5000);
                 }
             }
             if (entry != nullptr) {

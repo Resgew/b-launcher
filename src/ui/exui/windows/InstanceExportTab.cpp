@@ -176,6 +176,7 @@ namespace ForgottenMelody {
                 fileTree->SetRowHeight(24);
                 refreshTreeBtn = &Add<exui::Button>();
                 bundleCheck = &Add<exui::CheckBox>();
+                notesCheck = &Add<exui::CheckBox>();
 
                 exportStatus = &Add<exui::Label>();
                 exportStatus->SetTextColor(MUTED);
@@ -250,7 +251,7 @@ namespace ForgottenMelody {
                 const bool editEnabled = !mine && valid;
                 for (exui::Widget* w :
                      std::initializer_list<exui::Widget*>{nameEdit, verEdit, authorEdit, summaryEdit, fileTree,
-                                                          refreshTreeBtn, bundleCheck}) {
+                                                          refreshTreeBtn, bundleCheck, notesCheck}) {
                     w->SetEnabled(editEnabled);
                 }
 
@@ -279,6 +280,7 @@ namespace ForgottenMelody {
                 fileTree->SetEmptyText(I18n::trw("ui.instances.tree.empty"));
                 refreshTreeBtn->SetCaption(I18n::trw("common.refresh"));
                 bundleCheck->SetCaption(I18n::trw("ui.instances.export.bundle_files"));
+                notesCheck->SetCaption(I18n::trw("ui.instances.export.include_notes"));
 
                 shortcutGroup->SetCaption(I18n::trw("ui.instances.shortcut.title"));
                 iconLabel->SetCaption(I18n::trw("ui.instances.shortcut.icon"));
@@ -316,6 +318,7 @@ namespace ForgottenMelody {
             exui::TreeView* fileTree = nullptr;
             exui::Button *refreshTreeBtn = nullptr, *exportBtn = nullptr;
             exui::CheckBox* bundleCheck = nullptr;
+            exui::CheckBox* notesCheck = nullptr;
             exui::ProgressBar* exportProgress = nullptr;
 
             IconPreviewBox* iconPreview = nullptr;
@@ -333,6 +336,7 @@ namespace ForgottenMelody {
                 authorEdit->SetText(Platform::widen(opt.author));
                 summaryEdit->SetText(Platform::widen(opt.summary));
                 bundleCheck->SetChecked(opt.bundle_files);
+                notesCheck->SetChecked(opt.include_notes);
 
                 const Shortcuts::Draft& draft = Shortcuts::draft(key);
                 selectIconRadio(draft.icon);
@@ -454,6 +458,11 @@ namespace ForgottenMelody {
                     Exports::options(key).bundle_files = bundleCheck->IsChecked();
                     Exports::save(key);
                 };
+                notesCheck->OnClick = [this] {
+                    if (suppressEdit || key.empty()) return;
+                    Exports::options(key).include_notes = notesCheck->IsChecked();
+                    Exports::save(key);
+                };
                 exportBtn->OnClick = [this] {
                     if (key.empty()) return;
                     if (Exports::running() && Exports::runningKey() == key) Exports::cancel();
@@ -506,6 +515,8 @@ namespace ForgottenMelody {
                 // Export group
                 const int bundleW =
                         std::max(140, (int) std::ceil(exui::widget_detail::UnboundedTextWidth(*bundleCheck)) + 34);
+                const int notesW =
+                        std::max(120, (int) std::ceil(exui::widget_detail::UnboundedTextWidth(*notesCheck)) + 34);
                 std::vector<Layout> exportFooter;
                 if (exportProgress->IsVisible()) {
                     exportFooter.push_back(Layout::Column({{*exportStatus, 16}, {*exportProgress, 10}}, 3));
@@ -525,7 +536,8 @@ namespace ForgottenMelody {
                                                      {*summaryLabel, 50, 26}, {*summaryEdit, 0, 26}},
                                                     6, 26),
                                         {*fileTree},
-                                        Layout::Row({{*bundleCheck, bundleW, 26}, Layout::Row({}),
+                                        Layout::Row({{*bundleCheck, bundleW, 26}, {*notesCheck, notesW, 26},
+                                                     Layout::Row({}),
                                                      {*refreshTreeBtn, btnW(refreshTreeBtn, 66), 26}},
                                                     8, 26),
                                         Layout::Row(std::move(exportFooter), 8, 28),

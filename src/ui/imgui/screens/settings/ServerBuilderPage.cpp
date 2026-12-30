@@ -69,17 +69,25 @@ namespace ServerBuilderPage {
         }
 
         std::string instanceLabel(const Instances::Entry& entry) {
+            std::string shown = Instances::displayName(entry);
             int same = 0;
+            bool sameSource = false;
             for (const Instances::Entry& other : Instances::list()) {
-                if (other.info.id == entry.info.id) {
+                if (Instances::displayName(other) == shown) {
                     same++;
+                    if (other.key != entry.key && other.source == entry.source) {
+                        sameSource = true;
+                    }
                 }
             }
             if (same <= 1) {
-                return entry.info.id;
+                return shown;
+            }
+            if (sameSource && shown != entry.info.id) {
+                return Instances::titleWithId(entry);
             }
             const Instances::Source* source = Instances::source(entry.source);
-            return I18n::trf("common.paren_note", entry.info.id, source != nullptr ? source->label : entry.source);
+            return I18n::trf("common.paren_note", shown, source != nullptr ? source->label : entry.source);
         }
 
         void choose(const std::string& key);

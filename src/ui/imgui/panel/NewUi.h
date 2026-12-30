@@ -61,6 +61,7 @@ namespace NewUi {
 
     extern bool popupOpen;
     extern bool popupMulti;
+    extern bool popupAlignRight;
     extern std::string popupOwner;
     extern std::string popupSource;
     extern std::shared_ptr<Choice> popupChoice;
@@ -218,7 +219,7 @@ namespace NewUi {
     std::string formatCompact(double value);
 
     void openChoice(const std::shared_ptr<Choice>& choice, float anchorX, float anchorY, float width,
-                    const std::string& source = "");
+                    const std::string& source = "", bool alignRight = false);
     float centerScrollFor(const std::shared_ptr<Choice>& choice);
     float listScrollbar(const std::string& owner, float trackX, float trackY, float trackH, float viewH,
                         float maxScroll, float shown, float scroll);

@@ -199,6 +199,56 @@ parse_isolation (std::string_view text) noexcept
   return std::nullopt;
 }
 
+std::string
+display_note (std::string_view notes)
+{
+  auto trimmed = trim (notes);
+  if (trimmed.empty ())
+    return {};
+  std::string out;
+  out.reserve (trimmed.size ());
+  bool pending_space = false;
+  for (char c : trimmed)
+    {
+      if (c == '\r' || c == '\n')
+        {
+          if (!out.empty ())
+            pending_space = true;
+          continue;
+        }
+      if (pending_space)
+        {
+          out.push_back (' ');
+          pending_space = false;
+        }
+      out.push_back (c);
+    }
+  return std::string (trim (out));
+}
+
+std::string
+display_name (const instance &value)
+{
+  auto note = display_note (value.settings.notes);
+  return note.empty () ? value.id : note;
+}
+
+std::string
+title_with_id (const instance &value)
+{
+  auto note = display_note (value.settings.notes);
+  if (note.empty () || note == value.id)
+    return value.id;
+  return note + " (" + value.id + ")";
+}
+
+bool
+matches_name (const instance &value, std::string_view query)
+{
+  return query.empty () || icontains (value.id, query)
+         || icontains (value.settings.notes, query);
+}
+
 instance_manager::instance_manager (meta::game_layout layout,
                                     isolation_mode mode)
     : m_layout (std::move (layout))

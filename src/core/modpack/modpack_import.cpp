@@ -236,7 +236,9 @@ import_modpack (install::game_installer &installer,
   if (auto existing = manager.load_settings (id))
     settings = std::move (*existing);
   settings.isolated = true;
-  if (manifest.multimc)
+  if (!manifest.notes.empty ())
+    settings.notes = manifest.notes;
+  else if (manifest.multimc)
     settings.notes = manifest.multimc->notes;
   if (manifest.max_memory_mb)
     settings.max_memory_mb = manifest.max_memory_mb;

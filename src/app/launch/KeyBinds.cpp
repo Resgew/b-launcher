@@ -812,7 +812,7 @@ namespace KeyBinds {
             row.ownFile = GameOptions::ownFile(entry);
             row.legacy = legacyVersion(entry.info.minecraft_version);
             if (row.ownFile) {
-                row.label = entry.info.id;
+                row.label = Instances::displayName(entry);
             } else {
                 const Instances::Source* dir = Instances::source(entry.source);
                 std::string dirLabel =

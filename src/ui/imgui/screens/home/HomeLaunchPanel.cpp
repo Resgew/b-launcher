@@ -256,7 +256,7 @@ namespace HomeLaunchPanel {
                         detail = std::string(I18n::tr("ui.home.launch.install_first"));
                     } else {
                         title = std::string(I18n::tr("ui.home.launch.start"));
-                        detail = entry->info.id;
+                        detail = Instances::displayName(*entry);
                     }
                     break;
                 case Game::State::Preparing: {
@@ -371,7 +371,7 @@ namespace HomeLaunchPanel {
             UiRender::pivotX = savedPivotX;
             UiRender::pivotY = savedPivotY;
             if (hovered) {
-                std::string hint = I18n::trf("ui.launch.button.launch_another", entry.info.id);
+                std::string hint = I18n::trf("ui.launch.button.launch_another", Instances::displayName(entry));
                 float tipW = UiFont::width(hint, UiFont::MEDIUM, UiWidgets::TEXT_CONTROL) + 22.0f;
                 NewUi::tooltipText = hint;
                 NewUi::tooltipX = UiRender::clamp(cx - tipW * 0.5f, 6.0f, MainWindow::width() - tipW - 6.0f);

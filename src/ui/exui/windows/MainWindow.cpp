@@ -184,20 +184,27 @@ namespace ForgottenMelody {
         auto& combo = Control<exui::ComboBox>(INSTANCE);
         // Until the instances are first read, the list says so and takes no choice.
         bool loading = Instances::loading();
-        if (loading != listLoading ||
-            (!loading &&
-             !std::equal(entries.begin(), entries.end(), instanceKeys.begin(), instanceKeys.end(),
-                         [](const Instances::Entry& entry, const std::string& key) { return entry.key == key; }))) {
+        std::vector<std::string> nextKeys;
+        std::vector<std::wstring> nextLabels;
+        if (!loading) {
+            nextKeys.reserve(entries.size());
+            nextLabels.reserve(entries.size());
+            for (const Instances::Entry& entry : entries) {
+                nextKeys.push_back(entry.key);
+                nextLabels.push_back(Platform::widen(Instances::displayName(entry)));
+            }
+        }
+        if (loading != listLoading || (!loading && (nextKeys != instanceKeys || nextLabels != instanceLabels))) {
             listLoading = loading;
-            instanceKeys.clear();
+            instanceKeys = std::move(nextKeys);
+            instanceLabels = std::move(nextLabels);
             combo.ClearItems();
             if (loading) {
                 combo.AddItem(I18n::trw("common.loading"));
                 combo.SetSelectedIndex(0);
             } else {
-                for (const Instances::Entry& entry : entries) {
-                    instanceKeys.push_back(entry.key);
-                    combo.AddItem(Platform::widen(entry.info.id));
+                for (const std::wstring& label : instanceLabels) {
+                    combo.AddItem(label);
                 }
             }
             combo.SetEnabled(!loading);
@@ -249,7 +256,7 @@ namespace ForgottenMelody {
                 launchTip = I18n::trw("ui.launch.cancel_launch");
             } else if (state == Game::State::Running) {
                 const auto* entry = Instances::find(selectedKey);
-                const std::string name = entry ? entry->info.id : selectedKey;
+                const std::string name = entry ? Instances::displayName(*entry) : selectedKey;
                 const size_t runningCount = Game::sessionsOf(selectedKey).size();
                 launchTip = runningCount > 1
                         ? I18n::trwf("ui.launch.button.stop_instance_many", name, runningCount)
@@ -408,7 +415,8 @@ namespace ForgottenMelody {
                 addItem(I18n::trw("ui.launch.button.stop_all"), [key] { Game::stop(key); });
             }
             addSep();
-            addItem(I18n::trwf("ui.launch.button.launch_another", entry->info.id), [key] { Game::launch(key); });
+            addItem(I18n::trwf("ui.launch.button.launch_another", Instances::displayName(*entry)),
+                    [key] { Game::launch(key); });
             for (const auto& account : Accounts::list()) {
                 if (!Accounts::matches(account, entry->info.settings.login, entry->info.settings.auth_server)) {
                     continue;

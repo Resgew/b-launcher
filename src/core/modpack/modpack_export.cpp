@@ -5,6 +5,7 @@
 #include <core/base/strings.hpp>
 #include <core/base/thread_pool.hpp>
 #include <core/base/zip.hpp>
+#include <core/instance/instance_manager.hpp>
 #include <core/meta/version.hpp>
 #include <core/modpack/modpack.hpp>
 #include <core/modpack/mods.hpp>
@@ -410,6 +411,24 @@ export_modpack (const install::game_installer &installer,
     BLB_TRY (zip.add_buffer (
         "modrinth.index.json",
         index.dump (2, ' ', false, json::error_handler_t::replace)));
+    if (options.include_notes)
+      {
+        std::string notes;
+        if (options.notes)
+          notes = *options.notes;
+        else if (auto settings
+                 = instance::instance_manager (layout).load_settings (
+                     instance_id))
+          notes = settings->notes;
+        if (!trim (notes).empty ())
+          {
+            json instance_meta = { { "notes", notes } };
+            BLB_TRY (zip.add_buffer (
+                std::string (instance::settings_file),
+                instance_meta.dump (2, ' ', false,
+                                    json::error_handler_t::replace)));
+          }
+      }
     progress_tracker writing (sink, "export:write");
     writing.add_total (0, files.size ());
     for (std::size_t i = 0; i < files.size (); ++i)
@@ -514,6 +533,7 @@ serialize_export_options (const export_options &o)
                { "resourcePacks", o.resource_packs },
                { "shaderPacks", o.shader_packs },
                { "bundleFiles", o.bundle_files },
+               { "includeNotes", o.include_notes },
                { "modrinthOnly", o.modrinth_only },
                { "include", o.include },
                { "exclude", o.exclude },
@@ -545,6 +565,7 @@ try
   o.resource_packs = doc.value ("resourcePacks", o.resource_packs);
   o.shader_packs = doc.value ("shaderPacks", o.shader_packs);
   o.bundle_files = doc.value ("bundleFiles", o.bundle_files);
+  o.include_notes = doc.value ("includeNotes", o.include_notes);
   o.modrinth_only = doc.value ("modrinthOnly", o.modrinth_only);
   o.pick_files = doc.value ("pickFiles", o.pick_files);
   if (auto it = doc.find ("picks"); it != doc.end () && it->is_object ())

@@ -215,7 +215,7 @@ namespace InstancePage {
             if (found == nullptr) {
                 return;
             }
-            std::string name = found->info.id;
+            std::string name = Instances::titleWithId(*found);
             std::filesystem::path folder = found->info.directory;
             std::string neighbour = neighbourOf(key);
             bool current = Instances::selected() == key;
@@ -700,8 +700,8 @@ namespace InstancePage {
                 std::string typed = Ui::trim(UiInput::get(NewUi::INPUT_TEXT));
                 problem = typed == name ? std::string() : Instances::checkId(entry.source, typed);
             } else {
-                UiRender::textY(fitEnd(name, Page::right() - 80.0f - textX, Page::TITLE_SIZE), textX, y, 24.0f,
-                                UiTheme::textPrimary(), UiFont::MEDIUM, Page::TITLE_SIZE);
+                UiRender::textY(fitEnd(Instances::titleWithId(entry), Page::right() - 80.0f - textX, Page::TITLE_SIZE),
+                                textX, y, 24.0f, UiTheme::textPrimary(), UiFont::MEDIUM, Page::TITLE_SIZE);
             }
 
             float lineY = y + 27.0f;

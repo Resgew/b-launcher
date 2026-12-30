@@ -1744,6 +1744,7 @@
   "ui.instances.delete.recycle_limit": "该磁盘的回收站容量上限为 {0}。",
   "ui.instances.export.another_exporting": "另一个实例正在导出",
   "ui.instances.export.bundle_files": "全部打包进整合包",
+  "ui.instances.export.include_notes": "包含实例备注",
   "ui.instances.export.launcher_settings": "自定义启动器设置",
   "ui.instances.export.name_hint": "整合包名称",
   "ui.instances.export.section_options": "选项",

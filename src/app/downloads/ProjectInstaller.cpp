@@ -856,7 +856,7 @@ namespace ProjectInstaller {
         std::shared_ptr<Task> task = begin(version.id, specOf(title, icon, target, instanceKey));
         std::string gameVersion = entry->info.minecraft_version;
         std::string loader = loaderOf(instanceKey);
-        std::string instanceName = entry->info.id;
+        std::string instanceName = Instances::displayName(*entry);
         Addons::Version chosen = version;
         run(task,
             [task, target, gameVersion, loader, chosen, kind, title, instanceName, instanceKey,
@@ -963,7 +963,7 @@ namespace ProjectInstaller {
                       specOf(kindCount(kind, picks.size()), picks.front().icon, target, instanceKey));
         std::string gameVersion = entry->info.minecraft_version;
         std::string loader = kind == Addons::Kind::Mod ? loaderOf(instanceKey) : std::string();
-        std::string instanceName = entry->info.id;
+        std::string instanceName = Instances::displayName(*entry);
         run(task,
             [task, picks, kind, present, target, gameVersion, loader, instanceName,
              instanceKey](blb::cancellation_token token) -> Continuation {
@@ -1189,7 +1189,7 @@ namespace ProjectInstaller {
         std::filesystem::path saves = worldDirectory(*entry);
         if (saves.empty()) return;
         std::shared_ptr<Task> task = begin(version.id, specOf(title, icon, saves, instanceKey), saves);
-        std::string instanceName = entry->info.id;
+        std::string instanceName = Instances::displayName(*entry);
         Addons::File chosen = *file;
         run(task, [task, chosen, saves, title, instanceName](blb::cancellation_token token) -> Continuation {
             auto temporary = std::filesystem::temp_directory_path() / "b-launcher";

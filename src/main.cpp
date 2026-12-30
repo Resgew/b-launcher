@@ -7,14 +7,13 @@
 #include "app/system/UiStyles.h"
 #if defined(_WIN32)
 #include "ui/exui/windows/ForgottenMelody.h"
+#include <core/base/json.hpp>
 #endif
 #include "ui/imgui/screens/shell/ImGuiApp.h"
 
 #if !defined(_WIN32)
 #include <csignal>
 #endif
-
-#include <core/base/json.hpp>
 
 #include <optional>
 #include <string>

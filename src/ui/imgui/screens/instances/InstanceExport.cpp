@@ -151,7 +151,7 @@ namespace InstanceExport {
 
         const int packCount = 4;
         const bool launcher = Exports::withLauncher(key);
-        const int optionCount = launcher ? 4 : 2;
+        const int optionCount = launcher ? 5 : 3;
         float treeH = FileTreeView::height(tree);
         float contentH = 3 * Page::CAPTION_H + (packCount + optionCount) * Page::ROW_H + treeH + 2 * Page::GAP;
         float buttonTop = MainWindow::height() - 28.0f - Page::FIELD_H;
@@ -188,13 +188,15 @@ namespace InstanceExport {
             Page::card(rowY, optionCount);
             toggleRow(key, "bundle", I18n::key("ui.instances.export.bundle_files"), &Options::bundle_files, rowY,
                       blocked);
+            toggleRow(key, "notes", I18n::key("ui.instances.export.include_notes"), &Options::include_notes,
+                      rowY + Page::ROW_H, blocked);
             flagRow(key, "launcher", I18n::key("ui.instances.export.with_launcher"), Exports::withLauncher,
-                    Exports::setWithLauncher, rowY + Page::ROW_H, blocked);
+                    Exports::setWithLauncher, rowY + 2 * Page::ROW_H, blocked);
             if (launcher) {
                 flagRow(key, "single", I18n::key("ui.instances.export.single_instance"), Exports::single,
-                        Exports::setSingle, rowY + 2 * Page::ROW_H, blocked);
+                        Exports::setSingle, rowY + 3 * Page::ROW_H, blocked);
                 if (Page::navRow("export#builder", std::string(I18n::tr("ui.instances.export.launcher_settings")),
-                                 launcherName(), rowY + 3 * Page::ROW_H, blocked, Page::rowCorners(3, 4), 0xf552)) {
+                                 launcherName(), rowY + 4 * Page::ROW_H, blocked, Page::rowCorners(4, 5), 0xf552)) {
                     views.go(VIEW_LAUNCHER);
                 }
             }

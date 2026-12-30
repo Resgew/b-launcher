@@ -361,14 +361,22 @@ namespace SettingsScreen::detail {
         }
 
         float restartControls(const std::string& id, float right, float labelEnd, float y, bool blocked,
-                              std::string& unshown) {
+                              std::string& unshown, bool elevated = false) {
             bool busy = Services::busy();
             std::string text(I18n::tr("ui.settings.launcher.restart_now"));
             float w = Page::buttonWidth(text, 0xf2f1);
             float x = right - w;
-            if (Page::button(id, text, x, y + Page::FIELD_Y, w, true, blocked || busy, 0xf2f1) &&
-                !Platform::restart()) {
-                Notices::add(Notices::Kind::Failed, std::string(I18n::tr("ui.settings.launcher.restart_failed")), 5000);
+            if (Page::button(id, text, x, y + Page::FIELD_Y, w, true, blocked || busy, 0xf2f1)) {
+#if defined(_WIN32)
+                bool restarted = elevated ? Platform::restartElevated() : Platform::restart();
+#else
+                (void) elevated;
+                bool restarted = Platform::restart();
+#endif
+                if (!restarted) {
+                    Notices::add(Notices::Kind::Failed, std::string(I18n::tr("ui.settings.launcher.restart_failed")),
+                                 5000);
+                }
             }
             std::string hint(I18n::tr(busy ? I18n::key("ui.settings.launcher.restart_busy")
                                            : I18n::key("ui.settings.launcher.restart_to_apply")));
@@ -908,9 +916,9 @@ namespace SettingsScreen::detail {
                         mainX() + 16.0f + UiFont::width(label, UiFont::MEDIUM, UiWidgets::TEXT_CONTROL) + 12.0f;
                 float right = Page::controlRight() - 30.0f - 12.0f;
                 float btnW = Page::buttonWidth(std::string(I18n::tr("ui.settings.launcher.restart_now")), 0xf2f1);
-                restartBtnHovered = !blocked && NewUi::hit(right - btnW, y + Page::FIELD_Y, btnW, FIELD_H);
+                restartBtnHovered = !blocked && !Services::busy() && NewUi::hit(right - btnW, y + Page::FIELD_Y, btnW, FIELD_H);
                 std::string unshown;
-                restartControls("settings#elevateRestart", right, labelEnd, y, blocked, unshown);
+                restartControls("settings#elevateRestart", right, labelEnd, y, blocked, unshown, true);
             }
             Page::label(label, y);
             toggle("settings#autoElevate", autoElevateOnStartup, setAutoElevateOnStartup, y,

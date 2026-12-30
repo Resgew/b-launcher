@@ -76,7 +76,7 @@ namespace ForgottenMelody {
             if (done) done(false);
             return;
         }
-        const std::string name = found->info.id;
+        const std::string name = Instances::titleWithId(*found);
         const std::filesystem::path folder = found->info.directory;
         const std::string neighbour = neighbourOf(key);
         const bool wasCurrent = Instances::selected() == key;

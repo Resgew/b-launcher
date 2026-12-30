@@ -287,6 +287,7 @@ namespace Exports {
         std::string id = entry->info.id;
         std::filesystem::path gameDirectory = entry->gameDirectory;
         Options chosen = options(instanceKey);
+        chosen.notes = entry->info.settings.notes;
         std::optional<std::filesystem::path> picked = Platform::pickSavePack(blb::path_from_utf8(fileName(chosen)));
         if (!picked || busy) {
             return;

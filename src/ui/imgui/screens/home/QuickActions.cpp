@@ -86,7 +86,7 @@ namespace QuickActions {
                                        std::string(I18n::tr("ui.home.quick.no_instance_selected")), 2500);
                 } else if (!Instances::hasModLoader(*entry)) {
                     Notifications::add(Notifications::FAILED,
-                                       I18n::trf("ui.home.quick.no_mod_loader", entry->info.id), 2500);
+                                       I18n::trf("ui.home.quick.no_mod_loader", Instances::displayName(*entry)), 2500);
                 } else {
                     InstancePage::showMods(entry->key);
                 }

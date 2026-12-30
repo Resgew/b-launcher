@@ -1106,7 +1106,7 @@ namespace ForgottenMelody {
                     int sel = 0;
                     for (const auto& entry : Instances::list()) {
                         keys.push_back(entry.key);
-                        labels.push_back(Platform::widen(entry.info.id));
+                        labels.push_back(Platform::widen(Instances::displayName(entry)));
                         if (entry.key == target) sel = (int) keys.size();
                     }
                     if (labels != shownInstLabels || keys != instKeys) {

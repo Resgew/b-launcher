@@ -377,7 +377,7 @@ namespace Instances {
                                  [&](const Entry& old) { return old.key == entry.key; }) &&
                     std::any_of(roots.begin(), roots.end(),
                                 [&](const Source& source) { return source.key == entry.source; })) {
-                    found.push_back(entry.info.id);
+                    found.push_back(displayName(entry));
                 }
             }
             if (found.size() == 1) {
@@ -1471,10 +1471,22 @@ namespace Instances {
                 });
     }
 
+    std::string displayName(const Entry& entry) {
+        return blb::instance::display_name(entry.info);
+    }
+
+    std::string titleWithId(const Entry& entry) {
+        return blb::instance::title_with_id(entry.info);
+    }
+
+    bool matchesName(const Entry& entry, std::string_view query) {
+        return blb::instance::matches_name(entry.info, query);
+    }
+
     void remove(const std::string& key, Done done) {
         pendingSaves.erase(key);
         const Entry* entry = findMutable(key);
-        std::string name = entry != nullptr ? entry->info.id : key;
+        std::string name = entry != nullptr ? displayName(*entry) : key;
         operate(
                 key, "instances.remove.status", "instances.remove.activity", I18n::trf("instances.remove.done", name),
                 "common.delete_failed",

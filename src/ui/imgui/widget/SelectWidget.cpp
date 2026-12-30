@@ -26,7 +26,7 @@ bool SelectWidget::showing() const {
 
 void SelectWidget::open() {
     UiSound::request(UiSound::TICK);
-    NewUi::openChoice(choice, x, y, w, id);
+    NewUi::openChoice(choice, x, y, w, id, choice->multi());
 }
 
 void SelectWidget::paint() {
@@ -44,7 +44,7 @@ void SelectWidget::paint() {
         open();
     } else if (showing()) {
         if (choice->multi()) {
-            NewUi::popupAnchorX = x + w - NewUi::popupWidth;
+            NewUi::popupAnchorX = x + w;
             NewUi::popupAnchorY = y;
         } else {
             NewUi::popupAnchorX = x;

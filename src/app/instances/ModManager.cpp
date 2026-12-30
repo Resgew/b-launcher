@@ -1537,7 +1537,7 @@ namespace ModManager {
         size_t count = steps.size();
         Transfers::Spec spec;
         spec.kind = Transfers::Kind::Mods;
-        spec.title = entry->info.id;
+        spec.title = Instances::displayName(*entry);
         spec.minecraft = entry->info.minecraft_version;
         spec.instance = key;
         spec.folder = folder;

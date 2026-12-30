@@ -108,7 +108,7 @@ namespace LaunchButton {
         constexpr float MENU_ROW = 32.0f;
 
         std::string hint(Game::State state, const Instances::Entry* entry, bool signedOut, size_t running) {
-            std::string name = entry != nullptr ? entry->info.id : std::string();
+            std::string name = entry != nullptr ? Instances::displayName(*entry) : std::string();
             switch (state) {
                 case Game::State::Idle:
                     if (signedOut) {
@@ -247,7 +247,7 @@ namespace LaunchButton {
             UiRender::pivotX = savedPivotX;
             UiRender::pivotY = savedPivotY;
             if (hovered) {
-                tip(I18n::trf("ui.launch.button.launch_another", entry.info.id), right, y);
+                tip(I18n::trf("ui.launch.button.launch_another", Instances::displayName(entry)), right, y);
             }
             if (shown > 0.99f && NewUi::click(x, y, size, size)) {
                 UiSound::request(UiSound::TICK);

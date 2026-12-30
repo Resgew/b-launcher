@@ -495,7 +495,7 @@ namespace Homepage {
                 return;
             }
             if (Game::state(chosen->key) != Game::State::Idle) {
-                notify(I18n::trf("launch.shortcut.already_running", chosen->info.id), false);
+                notify(I18n::trf("launch.shortcut.already_running", Instances::displayName(*chosen)), false);
                 return;
             }
             Instances::select(chosen->key);

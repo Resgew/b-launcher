@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace Instances {
@@ -48,6 +49,9 @@ namespace Instances {
     const Source* soleSource();
     const std::vector<Entry>& list();
     const Entry* find(const std::string& key);
+    std::string displayName(const Entry& entry);
+    std::string titleWithId(const Entry& entry);
+    bool matchesName(const Entry& entry, std::string_view query);
     bool hasModLoader(const Entry& entry);
     std::string keyOf(const std::string& source, const std::string& id);
 

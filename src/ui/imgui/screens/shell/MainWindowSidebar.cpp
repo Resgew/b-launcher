@@ -506,7 +506,7 @@ namespace MainWindow {
                             },
                             NewUi::mouseX, NewUi::mouseY, 160.0f);
                 }
-                NavItemWidget item("nav#instance#" + key, Ui::glyph(0xf071), entry.info.id);
+                NavItemWidget item("nav#instance#" + key, Ui::glyph(0xf071), Instances::displayName(entry));
                 bool current = Instances::selected() == key &&
                         (pages.page == PAGE_HOME || pages.page == PAGE_EDIT_LOADERS || pages.page == pageOf(key));
                 item.selected(current)
@@ -967,7 +967,7 @@ namespace MainWindow {
             const std::vector<Instances::Source>& sources = Instances::sources();
             std::vector<std::vector<const Instances::Entry*>> grouped(sources.size());
             for (const Instances::Entry& entry : Instances::list()) {
-                if (!b_launcher_base::icontains(entry.info.id, query)) {
+                if (!Instances::matchesName(entry, query)) {
                     continue;
                 }
                 for (size_t i = 0; i < sources.size(); i++) {

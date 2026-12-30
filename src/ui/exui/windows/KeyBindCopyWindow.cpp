@@ -76,7 +76,7 @@ namespace ForgottenMelody {
                 decltype(previousInput) input;
                 for (const auto& entry : Instances::list()) {
                     auto file = GameOptions::fileOf(entry);
-                    std::string label = entry.info.id;
+                    std::string label = Instances::displayName(entry);
                     if (!GameOptions::ownFile(entry)) {
                         const auto* directory = Instances::source(entry.source);
                         label = I18n::trf("launch.keys.copy.shared_options", directory ? directory->label : label);

@@ -2,6 +2,7 @@
 #include <core/base/fs.hpp>
 #include <core/base/strings.hpp>
 #include <core/base/zip.hpp>
+#include <core/instance/instance_manager.hpp>
 #include <core/modpack/modpack.hpp>
 
 #include "core/modpack/json.hpp"
@@ -146,7 +147,12 @@ parse_modrinth (const json &doc)
 result<pack_manifest>
 read_modrinth (zip_reader &zip)
 {
-  return parse_modrinth (load_json (zip, "modrinth.index.json"));
+  BLB_TRY_ASSIGN (auto m,
+                  parse_modrinth (load_json (zip, "modrinth.index.json")));
+  auto meta = load_json (zip, std::string (instance::settings_file));
+  if (meta.is_object ())
+    m.notes = text_of (meta, "notes");
+  return m;
 }
 
 void
@@ -367,7 +373,10 @@ read_multimc (const std::filesystem::path &source, zip_reader *zip,
       if (auto it = values.find ("name"); it != values.end ())
         m.name = it->second;
       if (auto it = values.find ("notes"); it != values.end ())
-        profile.notes = it->second;
+        {
+          profile.notes = it->second;
+          m.notes = it->second;
+        }
       if (auto it = values.find ("ManagedPackVersionName");
           it != values.end ())
         m.version = it->second;

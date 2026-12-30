@@ -49,7 +49,7 @@ namespace NewUi {
     }
 
     void openChoice(const std::shared_ptr<Choice>& choice, float anchorX, float anchorY, float width,
-                    const std::string& source) {
+                    const std::string& source, bool alignRight) {
         bool same = popupOpen && choice->owner == popupOwner && source == popupSource;
         cancelColorEdit();
         if (same) {
@@ -83,7 +83,8 @@ namespace NewUi {
         popupOwner = choice->owner;
         popupSource = source;
         popupMulti = choice->multi();
-        popupAnchorX = anchorX;
+        popupAlignRight = alignRight;
+        popupAnchorX = alignRight ? anchorX + width : anchorX;
         popupAnchorY = anchorY;
         popupWidth = width;
         popupOpenedFrame = frameCounter;
@@ -284,7 +285,7 @@ namespace NewUi {
         popupScroll = UiRender::clamp(popupScroll, 0, std::max(0.0f, contentH - viewH));
         popupScrollSmooth = UiRender::clamp(UiRender::approach(popupScrollSmooth, popupScroll, 18.0f), 0,
                                             std::max(0.0f, contentH - viewH));
-        float px = popupAnchorX;
+        float px = popupAlignRight ? (popupAnchorX - sizeX) : popupAnchorX;
         float py = popupAnchorY + (23.0f - sizeY) * 0.5f;
         float lx = limitX();
         float ly = limitY();

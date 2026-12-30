@@ -48,12 +48,9 @@ namespace SettingsScreen {
     namespace detail {
 
         void select(const std::string& id, const std::shared_ptr<Choice>& choice, float rowY, bool blocked) {
-            float w = SELECT_W;
-            if (!choice->multi()) {
-                float labelW = UiFont::width(choice->label(), UiFont::MEDIUM, UiWidgets::TEXT_CONTROL) + 32.0f;
-                float maxW = std::max(SELECT_W, std::min(250.0f, mainW() * 0.55f));
-                w = std::clamp(std::ceil(labelW), SELECT_W, maxW);
-            }
+            float labelW = UiFont::width(choice->label(), UiFont::MEDIUM, UiWidgets::TEXT_CONTROL) + 32.0f;
+            float maxW = std::max(SELECT_W, std::min(250.0f, mainW() * 0.55f));
+            float w = std::clamp(std::ceil(labelW), SELECT_W, maxW);
             SelectWidget widget(id, choice);
             widget.bounds(Page::controlRight() - w, rowY + Page::FIELD_Y, w, Page::FIELD_H)
                     .block(blocked);

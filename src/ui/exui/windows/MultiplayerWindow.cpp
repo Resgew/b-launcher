@@ -669,7 +669,8 @@ namespace ForgottenMelody {
                 UpdateText(ADDRESS, Platform::widen(state.address));
                 FindControl(COPY_ADDRESS)->SetEnabled(!state.address.empty());
                 const auto* entry = Instances::find(Instances::selected());
-                UpdateText(GAME, entry ? Platform::widen(entry->info.id) : I18n::trw("ui.exui.multiplayer.select_instance_hint"));
+                UpdateText(GAME, entry ? Platform::widen(Instances::displayName(*entry))
+                                       : I18n::trw("ui.exui.multiplayer.select_instance_hint"));
                 FindControl(GAME)->SetTooltipText(Text(GAME));
                 FindControl(PLAY)->SetEnabled(state.role == Role::Guest && state.stage == Stage::Ready &&
                         !state.address.empty() && entry != nullptr);

@@ -1252,9 +1252,17 @@ namespace ForgottenMelody {
                     case CAPE_IMAGE_PICK: pickImage(CAPE_IMAGE, true); break;
                     case WINDOW_ICON_PICK: pickImage(WINDOW_ICON, false); break;
                     case RESTART:
-                    case AUTO_ELEVATE_RESTART:
                         if (Services::busy()) break;
                         if (!Platform::restart()) {
+                            message(GetHwnd(), I18n::trw("ui.settings.launcher.restart_failed"),
+                                    I18n::trw("ui.shell.nav.settings"));
+                        } else {
+                            CloseWindow(false);
+                        }
+                        break;
+                    case AUTO_ELEVATE_RESTART:
+                        if (Services::busy()) break;
+                        if (!Platform::restartElevated()) {
                             message(GetHwnd(), I18n::trw("ui.settings.launcher.restart_failed"),
                                     I18n::trw("ui.shell.nav.settings"));
                         } else {
@@ -2434,7 +2442,6 @@ namespace ForgottenMelody {
                 Control<exui::Label>(AUTO_ELEVATE_HINT).SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
                 FindControl(AUTO_ELEVATE_HINT)->SetTextColor(MUTED);
                 SetChecked(ALLOW_MULTI, Config::data().value("allowMultipleInstances", true));
-                SetChecked(AUTO_ELEVATE, blb::json_bool(Config::data(), "autoElevateOnStartup", false));
                 SetText(PROXY_ADDRESS, Platform::widen(Network::proxyAddress()));
                 SetText(PROXY_USERNAME, Platform::widen(Network::proxyUsername()));
                 SetText(PROXY_PASSWORD, Platform::widen(Network::proxyPassword()));

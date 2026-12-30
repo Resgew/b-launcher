@@ -209,7 +209,7 @@ namespace PackUpdates {
                 return;
             }
             const Instances::Entry* entry = Instances::find(key);
-            std::string name = entry != nullptr ? entry->info.id : key;
+            std::string name = entry != nullptr ? Instances::displayName(*entry) : key;
             Notices::add(Notices::Kind::Done,
                          restore ? I18n::trf("instances.pack_updates.restore_done", name)
                                  : I18n::trf("instances.pack_updates.change_done", name, version),
@@ -602,7 +602,7 @@ namespace PackUpdates {
         std::string version = current.summary.version;
         bool restore = current.restore;
         const Instances::Entry* entry = Instances::find(key);
-        std::string instanceLabel = entry != nullptr ? entry->info.id : key;
+        std::string instanceLabel = entry != nullptr ? Instances::displayName(*entry) : key;
         Transfers::Spec spec;
         spec.kind = Transfers::Kind::Modpack;
         spec.title = restore ? I18n::trf("instances.pack_updates.transfer_restore_title", instanceLabel)

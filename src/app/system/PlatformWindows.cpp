@@ -1,6 +1,8 @@
+#include "app/system/Elevation.h"
 #include "app/system/Platform.h"
 #include "app/system/Pixels.h"
 
+#include <core/base/hash.hpp>
 #include <core/base/i18n.hpp>
 #include <core/base/strings.hpp>
 #include <core/base/win_util.hpp>
@@ -212,108 +214,39 @@ namespace Platform {
 
     namespace {
         const wchar_t* const MAIN_MARK = L"b-launcher.main";
-        const char* const FIRST_ELEVATION_VALUE = "ElevationPrompted";
-        const wchar_t* const ELEVATED_LAUNCH_FLAG = L"--elevated-launch";
+        bool restartStarted = false;
 
-        std::wstring quoteCommandArg(const std::wstring& arg) {
-            if (!arg.empty() && arg.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
-                return arg;
-            }
-            std::wstring quoted;
-            quoted.push_back(L'"');
-            size_t backslashes = 0;
-            for (wchar_t ch : arg) {
-                if (ch == L'\\') {
-                    backslashes++;
-                } else if (ch == L'"') {
-                    quoted.append(backslashes * 2 + 1, L'\\');
-                    quoted.push_back(L'"');
-                    backslashes = 0;
-                } else {
-                    if (backslashes > 0) {
-                        quoted.append(backslashes, L'\\');
-                        backslashes = 0;
-                    }
-                    quoted.push_back(ch);
-                }
-            }
-            if (backslashes > 0) {
-                quoted.append(backslashes * 2, L'\\');
-            }
-            quoted.push_back(L'"');
-            return quoted;
-        }
-
-        bool hasElevationGuardArgument() {
+        std::vector<std::wstring> commandLineArguments() {
+            std::vector<std::wstring> out;
             int count = 0;
             LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
             if (args == nullptr) {
-                return false;
+                return out;
             }
-            bool found = false;
+            out.reserve(count > 1 ? (size_t) (count - 1) : 0);
             for (int i = 1; i < count; i++) {
-                if (std::wcscmp(args[i], ELEVATED_LAUNCH_FLAG) == 0) {
-                    found = true;
-                    break;
-                }
+                out.emplace_back(args[i]);
             }
             LocalFree(args);
-            return found;
+            return out;
         }
 
-        std::wstring buildElevationParameters() {
-            std::wstring params;
-            int count = 0;
-            LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
-            if (args != nullptr) {
-                for (int i = 1; i < count; i++) {
-                    if (std::wcscmp(args[i], ELEVATED_LAUNCH_FLAG) == 0 ||
-                        std::wcsncmp(args[i], L"--wait-for=", 11) == 0) {
-                        continue;
-                    }
-                    if (!params.empty()) {
-                        params.push_back(L' ');
-                    }
-                    params += quoteCommandArg(args[i]);
-                }
-                LocalFree(args);
-            }
-            if (!params.empty()) {
-                params.push_back(L' ');
-            }
-            params += ELEVATED_LAUNCH_FLAG;
-            return params;
-        }
-
-        bool relaunchElevated() {
-            std::wstring exe = executablePath().wstring();
-            if (exe.empty()) {
+        bool launchElevated(const std::wstring& params, HWND owner) {
+            std::filesystem::path exePath = executablePath();
+            if (exePath.empty()) {
                 return false;
             }
-            std::wstring params = buildElevationParameters();
-            DWORD cwdLen = GetCurrentDirectoryW(0, nullptr);
-            std::wstring cwd;
-            if (cwdLen > 1) {
-                cwd.resize(cwdLen);
-                DWORD written = GetCurrentDirectoryW(cwdLen, cwd.data());
-                if (written > 0 && written < cwdLen) {
-                    cwd.resize(written);
-                } else {
-                    cwd.clear();
-                }
-            }
-            if (cwd.empty()) {
-                cwd = exeDirectory().wstring();
-            }
+            std::wstring exe = exePath.wstring();
+            std::wstring workDir = exePath.parent_path().wstring();
             ComApartment com;
             SHELLEXECUTEINFOW info = {};
             info.cbSize = sizeof(info);
             info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
-            info.hwnd = nullptr;
+            info.hwnd = owner;
             info.lpVerb = L"runas";
             info.lpFile = exe.c_str();
             info.lpParameters = params.c_str();
-            info.lpDirectory = cwd.empty() ? nullptr : cwd.c_str();
+            info.lpDirectory = workDir.empty() ? nullptr : workDir.c_str();
             info.nShow = SW_SHOWNORMAL;
             if (!ShellExecuteExW(&info)) {
                 return false;
@@ -336,6 +269,15 @@ namespace Platform {
             return executablePath().wstring();
         }
 
+        std::wstring selfMark() {
+            std::wstring path = folded(selfPath());
+            if (path.empty()) {
+                return {};
+            }
+            std::string hash = b_launcher_base::to_hex(b_launcher_base::sha1::digest(wide_to_utf8(path)));
+            return L"b-launcher.main." + utf8_to_wide(hash);
+        }
+
         std::wstring processPath(DWORD pid) {
             HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
             if (process == nullptr) {
@@ -351,6 +293,7 @@ namespace Platform {
 
         struct Running {
             std::wstring self;
+            std::wstring selfMark;
             HWND found = nullptr;
         };
 
@@ -361,7 +304,11 @@ namespace Platform {
             }
             DWORD pid = 0;
             GetWindowThreadProcessId(hwnd, &pid);
-            if (pid == GetCurrentProcessId() || folded(processPath(pid)) != search->self) {
+            if (pid == GetCurrentProcessId()) {
+                return TRUE;
+            }
+            bool same = !search->selfMark.empty() && GetPropW(hwnd, search->selfMark.c_str()) != nullptr;
+            if (!same && folded(processPath(pid)) != search->self) {
                 return TRUE;
             }
             search->found = hwnd;
@@ -553,8 +500,7 @@ namespace Platform {
     }
 
     bool restart() {
-        static bool started = false;
-        if (started) {
+        if (restartStarted) {
             return false;
         }
         std::wstring exe = selfPath();
@@ -566,10 +512,22 @@ namespace Platform {
                             &process)) {
             return false;
         }
-        started = true;
+        restartStarted = true;
         AllowSetForegroundWindow(process.dwProcessId);
         CloseHandle(process.hThread);
         CloseHandle(process.hProcess);
+        closeWindow();
+        return true;
+    }
+
+    bool restartElevated() {
+        if (restartStarted) {
+            return false;
+        }
+        if (!launchElevated(Elevation::buildElevatedRestartParameters(GetCurrentProcessId()), activeOwner())) {
+            return false;
+        }
+        restartStarted = true;
         closeWindow();
         return true;
     }
@@ -608,27 +566,15 @@ namespace Platform {
     }
 
     bool ensureElevation(bool autoElevate) {
-        const bool firstLaunch = !loadValue(FIRST_ELEVATION_VALUE).has_value();
-        if (isElevated()) {
-            if (firstLaunch) {
-                storeValue(FIRST_ELEVATION_VALUE, "1", true);
-            }
+        std::vector<std::wstring> args = commandLineArguments();
+        if (!Elevation::shouldAttemptElevation(autoElevate, isElevated(), args)) {
             return false;
         }
-        if (hasElevationGuardArgument()) {
-            return false;
-        }
-        if (!firstLaunch && !autoElevate) {
-            return false;
-        }
-        if (firstLaunch) {
-            storeValue(FIRST_ELEVATION_VALUE, "1", true);
-        }
-        return relaunchElevated();
+        return launchElevated(Elevation::buildRelaunchParameters(args), nullptr);
     }
 
     bool forwardLaunch(const std::string& key, bool quiet) {
-        Running search{folded(selfPath())};
+        Running search{folded(selfPath()), selfMark()};
         EnumWindows(findRunning, (LPARAM) &search);
         if (search.found == nullptr) {
             return false;
@@ -652,6 +598,10 @@ namespace Platform {
     void claimLaunches() {
         if (window != nullptr) {
             SetPropW((HWND) window, MAIN_MARK, (HANDLE) 1);
+            std::wstring mark = selfMark();
+            if (!mark.empty()) {
+                SetPropW((HWND) window, mark.c_str(), (HANDLE) 1);
+            }
             ChangeWindowMessageFilterEx((HWND) window, WM_COPYDATA, MSGFLT_ALLOW, nullptr);
         }
     }

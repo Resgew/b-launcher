@@ -266,7 +266,7 @@ namespace Mods {
         if (target.empty() || entry == nullptr || files.empty()) {
             return;
         }
-        std::string instanceName = entry->info.id;
+        std::string instanceName = Instances::displayName(*entry);
         bool mods = std::string(kind) == "mods";
         run([instanceKey, files, target, what, instanceName, mods]() -> Continuation {
             int copied = 0;

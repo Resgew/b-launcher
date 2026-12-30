@@ -78,6 +78,7 @@ namespace NewUi {
 
     bool popupOpen;
     bool popupMulti;
+    bool popupAlignRight = false;
     std::string popupOwner;
     std::string popupSource;
     std::shared_ptr<Choice> popupChoice;

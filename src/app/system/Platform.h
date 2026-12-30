@@ -58,6 +58,7 @@ namespace Platform {
 #if defined(_WIN32)
     bool isElevated();
     bool ensureElevation(bool autoElevate);
+    bool restartElevated();
 #endif
     bool forwardLaunch(const std::string& key, bool quiet);
     void claimLaunches();

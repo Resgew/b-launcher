@@ -571,7 +571,7 @@ namespace ForgottenMelody {
                 for (const Instances::Entry& entry : Instances::list()) {
                     if (entry.source != directory) continue;
                     if (!query.empty() && !matchesInstance(entry, query)) continue;
-                    std::wstring name = Platform::widen(entry.info.id);
+                    std::wstring name = Platform::widen(Instances::displayName(entry));
                     if (entry.key == Instances::selected()) {
                         name = L"★ " + name;
                     }
@@ -632,8 +632,10 @@ namespace ForgottenMelody {
                 FindControl(DELETE_BTN)->SetEnabled(free);
 
                 if (entry != nullptr) {
-                    updateBannerText(I18n::trw("ui.exui.instances.title") + L" - " + Platform::widen(entry->info.id));
-                    UpdateText(INST_NAME, Platform::widen(entry->info.id));
+                    const std::wstring title = Platform::widen(Instances::titleWithId(*entry));
+                    updateBannerText(I18n::trw("ui.exui.instances.title") + L" - " + title);
+                    UpdateText(INST_NAME, title);
+                    FindControl(INST_NAME)->SetTooltipText(title);
                     std::wstring summary = buildSummary(*entry);
                     UpdateText(INST_SUMMARY, summary);
                     FindControl(INST_SUMMARY)->SetTooltipText(summary);
@@ -650,6 +652,7 @@ namespace ForgottenMelody {
                 } else {
                     updateBannerText(I18n::trw("ui.exui.instances.title"));
                     UpdateText(INST_NAME, I18n::trw("ui.exui.workbench.no_instance_selected"));
+                    FindControl(INST_NAME)->SetTooltipText(L"");
                     UpdateText(INST_SUMMARY, L"");
                     FindControl(INST_SUMMARY)->SetTooltipText(L"");
                     UpdateText(LAUNCH_BTN, I18n::trw("ui.shell.instance.launch"));
@@ -804,7 +807,7 @@ namespace ForgottenMelody {
             }
 
             static bool matchesInstance(const Instances::Entry& entry, const std::string& lowerQuery) {
-                if (blb::to_lower(entry.info.id).find(lowerQuery) != std::string::npos) return true;
+                if (Instances::matchesName(entry, lowerQuery)) return true;
                 if (blb::to_lower(entry.info.minecraft_version).find(lowerQuery) != std::string::npos) return true;
                 for (const auto& loader : entry.info.loaders) {
                     if (blb::to_lower(Installer::loaderName(loader.type)).find(lowerQuery) != std::string::npos) {

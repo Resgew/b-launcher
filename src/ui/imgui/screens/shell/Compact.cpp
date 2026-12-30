@@ -328,7 +328,8 @@ namespace Compact {
 
             float nameX = iconX + ICON + 12.0f;
             float room = std::max(0.0f, nameRight - nameX);
-            UiRender::textY(UiFont::fitEnd(entry.info.id, UiFont::MEDIUM, UiWidgets::TEXT_BODY, room), nameX, y, ROW_H,
+            UiRender::textY(UiFont::fitEnd(Instances::displayName(entry), UiFont::MEDIUM, UiWidgets::TEXT_BODY, room),
+                            nameX, y, ROW_H,
                             entry.info.valid ? UiTheme::textPrimary() : UiTheme::textMuted(), UiFont::MEDIUM,
                             UiWidgets::TEXT_BODY);
 
@@ -409,7 +410,7 @@ namespace Compact {
                         continue;
                     }
                     total++;
-                    if (blb::icontains(entry.info.id, query)) {
+                    if (Instances::matchesName(entry, query)) {
                         grouped[i].push_back(&entry);
                     }
                 }

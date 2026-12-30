@@ -106,25 +106,31 @@ namespace DownloadsScreen {
         }
 
         std::shared_ptr<ModeBinding> sourceInstances() {
-            return std::make_shared<ModeBinding>(
+            std::string source = pickingSource;
+            auto binding = std::make_shared<ModeBinding>(
                     "downloads#instances",
-                    [] {
+                    [source] {
                         const Instances::Entry* entry = Instances::find(state.target);
-                        return entry != nullptr && entry->source == pickingSource ? entry->info.id : std::string();
+                        return entry != nullptr && entry->source == source ? entry->info.id : std::string();
                     },
-                    [](const std::string& id) {
+                    [source](const std::string& id) {
                         state.pickedTarget = true;
-                        chooseTarget(Instances::keyOf(pickingSource, id));
+                        chooseTarget(Instances::keyOf(source, id));
                     },
-                    [] {
+                    [source] {
                         std::vector<std::string> ids;
                         for (const Instances::Entry& entry : Instances::list()) {
-                            if (entry.source == pickingSource) {
+                            if (entry.source == source) {
                                 ids.push_back(entry.info.id);
                             }
                         }
                         return ids;
                     });
+            binding->labelWith([source](const std::string& id) {
+                const Instances::Entry* entry = Instances::find(Instances::keyOf(source, id));
+                return entry != nullptr ? Instances::displayName(*entry) : id;
+            });
+            return binding;
         }
 
         std::vector<std::string> gameVersions(const std::string& keep) {
@@ -548,8 +554,8 @@ namespace DownloadsScreen {
             std::string label = std::string(I18n::tr("ui.downloads.instance.none"));
             if (entry != nullptr) {
                 const Instances::Source* source = Instances::source(entry->source);
-                label = source != nullptr ? I18n::trf("common.paren_note", entry->info.id, source->label)
-                                          : entry->info.id;
+                std::string shown = Instances::displayName(*entry);
+                label = source != nullptr ? I18n::trf("common.paren_note", shown, source->label) : shown;
             }
             bool open = NewUi::menuOwner == PICKER || (NewUi::popupOpen && NewUi::popupSource == PICKER);
             bool hovered = !blocked && NewUi::hit(x, y, w, Page::FIELD_H);

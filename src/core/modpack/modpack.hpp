@@ -72,6 +72,7 @@ struct pack_manifest
   std::string version;
   std::string author;
   std::string summary;
+  std::string notes;
   std::string minecraft;
   std::vector<install::loader_request> loaders;
   std::vector<pack_file> files;
@@ -182,6 +183,8 @@ struct export_options
   bool resource_packs = false;
   bool shader_packs = false;
   bool bundle_files = false;
+  bool include_notes = true;
+  std::optional<std::string> notes;
   bool modrinth_only = false;
   std::vector<std::string> include;
   std::vector<std::string> exclude;

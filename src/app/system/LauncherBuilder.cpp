@@ -369,6 +369,7 @@ namespace LauncherBuilder {
         job.instanceId = entry->info.id;
         job.gameDirectory = entry->gameDirectory;
         job.pack = Exports::options(instanceKey);
+        job.pack.notes = entry->info.settings.notes;
         job.pack.curseforge.api_key = CurseForge::apiKey();
         job.instanceName = !instanceName.empty() ? instanceName
                 : !job.pack.name.empty()         ? job.pack.name

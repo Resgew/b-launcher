@@ -627,7 +627,8 @@ namespace MultiplayerScreen {
             const std::string text(I18n::tr("ui.multiplayer.launch_and_join"));
             float w = std::max(BUTTON_MIN, Page::buttonWidth(text, 0xf04b));
             float left = labelRight(label);
-            valueText(entry != nullptr ? entry->info.id : std::string(I18n::tr("ui.multiplayer.no_instance_selected")),
+            valueText(entry != nullptr ? Instances::displayName(*entry)
+                                       : std::string(I18n::tr("ui.multiplayer.no_instance_selected")),
                       Page::controlRight() - w - 12.0f, left, rowY, UiTheme::textMuted());
             if (dimButton("multiplayer#play", text, Page::controlRight() - w, rowY + Page::FIELD_Y, w, true, ready,
                           blocked, 0xf04b)) {

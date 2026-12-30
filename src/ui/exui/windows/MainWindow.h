@@ -51,8 +51,9 @@ namespace ForgottenMelody {
         void OnLanguageChanged() override;
 
     private:
-        // The keys of the instance list, in its order, and whether it says the instances are still being read.
+        // The keys and labels of the instance list, in its order, and whether it says the instances are still being read.
         std::vector<std::string> instanceKeys;
+        std::vector<std::wstring> instanceLabels;
         bool listLoading = false;
         NoticeOverlay notices;
         // How the game wants to log in while the account manager is due to open.

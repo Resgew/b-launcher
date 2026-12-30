@@ -84,7 +84,7 @@ namespace VersionsScreen {
                 tagW = UiFont::width(tag, UiFont::MEDIUM, UiWidgets::TEXT_SMALL);
                 tagRoom = tagW + 32.0f;
             }
-            std::string name = UiFont::fitEnd(entry.info.id, UiFont::MEDIUM, UiWidgets::TEXT_CONTROL,
+            std::string name = UiFont::fitEnd(Instances::displayName(entry), UiFont::MEDIUM, UiWidgets::TEXT_CONTROL,
                                               std::max(0.0f, w - 52.0f - tagRoom));
             UiRender::textY(name, textX, y + 7.0f, 20.0f,
                             entry.info.valid ? UiTheme::textPrimary() : UiTheme::textMuted(), UiFont::MEDIUM,
@@ -139,7 +139,7 @@ namespace VersionsScreen {
         }
 
         bool matches(const Instances::Entry& entry, const std::string& query) {
-            return query.empty() || b_launcher_base::icontains(entry.info.id, query) ||
+            return Instances::matchesName(entry, query) ||
                    b_launcher_base::icontains(entry.info.minecraft_version, query);
         }
     }

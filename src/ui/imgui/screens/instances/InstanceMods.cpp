@@ -482,7 +482,7 @@ namespace InstanceMods {
                 float saved = UiRender::alphaMul;
                 UiRender::alphaMul = saved * (1.0f - std::min(1.0f, lift * 2.0f));
                 float nameX = Page::left() + 30.0f + titleW + 10.0f;
-                UiRender::textY(UiFont::fitEnd(entry.info.id, UiFont::MEDIUM, UiWidgets::TEXT_CONTROL,
+                UiRender::textY(UiFont::fitEnd(Instances::titleWithId(entry), UiFont::MEDIUM, UiWidgets::TEXT_CONTROL,
                                                std::max(0.0f, addX - 12.0f - nameX)),
                                 nameX, Page::top(), 24.0f, UiTheme::textMuted(), UiFont::MEDIUM,
                                 UiWidgets::TEXT_CONTROL);

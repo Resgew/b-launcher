@@ -1744,6 +1744,7 @@
   "ui.instances.delete.recycle_limit": "The Recycle Bin capacity on this drive is {0}.",
   "ui.instances.export.another_exporting": "Another instance is currently exporting",
   "ui.instances.export.bundle_files": "Bundle All Files into Modpack",
+  "ui.instances.export.include_notes": "Include Instance Notes",
   "ui.instances.export.launcher_settings": "Custom Launcher Settings",
   "ui.instances.export.name_hint": "Modpack name",
   "ui.instances.export.section_options": "Options",
