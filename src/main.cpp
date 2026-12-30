@@ -14,6 +14,8 @@
 #include <csignal>
 #endif
 
+#include <core/base/json.hpp>
+
 #include <optional>
 #include <string>
 #include <string_view>
@@ -41,6 +43,11 @@ int main() {
     if (forward && Platform::forwardLaunch(pendingLaunch, headless)) {
         return 0;
     }
+#if defined(_WIN32)
+    if (Platform::ensureElevation(b_launcher_base::json_bool(Config::data(), "autoElevateOnStartup", false))) {
+        return 0;
+    }
+#endif
     if (!pendingLaunch.empty()) {
         Platform::claimTaskbar();
     }

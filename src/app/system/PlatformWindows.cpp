@@ -212,6 +212,118 @@ namespace Platform {
 
     namespace {
         const wchar_t* const MAIN_MARK = L"b-launcher.main";
+        const char* const FIRST_ELEVATION_VALUE = "ElevationPrompted";
+        const wchar_t* const ELEVATED_LAUNCH_FLAG = L"--elevated-launch";
+
+        std::wstring quoteCommandArg(const std::wstring& arg) {
+            if (!arg.empty() && arg.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
+                return arg;
+            }
+            std::wstring quoted;
+            quoted.push_back(L'"');
+            size_t backslashes = 0;
+            for (wchar_t ch : arg) {
+                if (ch == L'\\') {
+                    backslashes++;
+                } else if (ch == L'"') {
+                    quoted.append(backslashes * 2 + 1, L'\\');
+                    quoted.push_back(L'"');
+                    backslashes = 0;
+                } else {
+                    if (backslashes > 0) {
+                        quoted.append(backslashes, L'\\');
+                        backslashes = 0;
+                    }
+                    quoted.push_back(ch);
+                }
+            }
+            if (backslashes > 0) {
+                quoted.append(backslashes * 2, L'\\');
+            }
+            quoted.push_back(L'"');
+            return quoted;
+        }
+
+        bool hasElevationGuardArgument() {
+            int count = 0;
+            LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
+            if (args == nullptr) {
+                return false;
+            }
+            bool found = false;
+            for (int i = 1; i < count; i++) {
+                if (std::wcscmp(args[i], ELEVATED_LAUNCH_FLAG) == 0) {
+                    found = true;
+                    break;
+                }
+            }
+            LocalFree(args);
+            return found;
+        }
+
+        std::wstring buildElevationParameters() {
+            std::wstring params;
+            int count = 0;
+            LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
+            if (args != nullptr) {
+                for (int i = 1; i < count; i++) {
+                    if (std::wcscmp(args[i], ELEVATED_LAUNCH_FLAG) == 0 ||
+                        std::wcsncmp(args[i], L"--wait-for=", 11) == 0) {
+                        continue;
+                    }
+                    if (!params.empty()) {
+                        params.push_back(L' ');
+                    }
+                    params += quoteCommandArg(args[i]);
+                }
+                LocalFree(args);
+            }
+            if (!params.empty()) {
+                params.push_back(L' ');
+            }
+            params += ELEVATED_LAUNCH_FLAG;
+            return params;
+        }
+
+        bool relaunchElevated() {
+            std::wstring exe = executablePath().wstring();
+            if (exe.empty()) {
+                return false;
+            }
+            std::wstring params = buildElevationParameters();
+            DWORD cwdLen = GetCurrentDirectoryW(0, nullptr);
+            std::wstring cwd;
+            if (cwdLen > 1) {
+                cwd.resize(cwdLen);
+                DWORD written = GetCurrentDirectoryW(cwdLen, cwd.data());
+                if (written > 0 && written < cwdLen) {
+                    cwd.resize(written);
+                } else {
+                    cwd.clear();
+                }
+            }
+            if (cwd.empty()) {
+                cwd = exeDirectory().wstring();
+            }
+            ComApartment com;
+            SHELLEXECUTEINFOW info = {};
+            info.cbSize = sizeof(info);
+            info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+            info.hwnd = nullptr;
+            info.lpVerb = L"runas";
+            info.lpFile = exe.c_str();
+            info.lpParameters = params.c_str();
+            info.lpDirectory = cwd.empty() ? nullptr : cwd.c_str();
+            info.nShow = SW_SHOWNORMAL;
+            if (!ShellExecuteExW(&info)) {
+                return false;
+            }
+            if (info.hProcess != nullptr) {
+                AllowSetForegroundWindow(GetProcessId(info.hProcess));
+                CloseHandle(info.hProcess);
+            }
+            return true;
+        }
 
         std::wstring folded(std::wstring text) {
             for (wchar_t& c : text) {
@@ -482,6 +594,39 @@ namespace Platform {
         }
     }
 
+    bool isElevated() {
+        HANDLE token = nullptr;
+        if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+            return false;
+        }
+        TOKEN_ELEVATION elevation = {};
+        DWORD size = 0;
+        bool ok = GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size) &&
+                elevation.TokenIsElevated != 0;
+        CloseHandle(token);
+        return ok;
+    }
+
+    bool ensureElevation(bool autoElevate) {
+        const bool firstLaunch = !loadValue(FIRST_ELEVATION_VALUE).has_value();
+        if (isElevated()) {
+            if (firstLaunch) {
+                storeValue(FIRST_ELEVATION_VALUE, "1", true);
+            }
+            return false;
+        }
+        if (hasElevationGuardArgument()) {
+            return false;
+        }
+        if (!firstLaunch && !autoElevate) {
+            return false;
+        }
+        if (firstLaunch) {
+            storeValue(FIRST_ELEVATION_VALUE, "1", true);
+        }
+        return relaunchElevated();
+    }
+
     bool forwardLaunch(const std::string& key, bool quiet) {
         Running search{folded(selfPath())};
         EnumWindows(findRunning, (LPARAM) &search);
@@ -507,6 +652,7 @@ namespace Platform {
     void claimLaunches() {
         if (window != nullptr) {
             SetPropW((HWND) window, MAIN_MARK, (HANDLE) 1);
+            ChangeWindowMessageFilterEx((HWND) window, WM_COPYDATA, MSGFLT_ALLOW, nullptr);
         }
     }
 

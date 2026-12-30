@@ -32,6 +32,7 @@
 #include "app/system/Services.h"
 
 #include <core/base/i18n.hpp>
+#include <core/base/json.hpp>
 #include <core/base/strings.hpp>
 
 #include "ui/imgui/panel/NewUi.h"
@@ -888,6 +889,34 @@ namespace SettingsScreen::detail {
                     "settings#deleteConfirm", [] { return Deletion::confirmPermanent(); },
                     [](bool on) { Deletion::setConfirmPermanent(on); }, y, blocked);
         }
+
+#if defined(_WIN32)
+        bool autoElevateOnStartup() {
+            return blb::json_bool(Config::data(), "autoElevateOnStartup", false);
+        }
+
+        void setAutoElevateOnStartup(bool on) {
+            Config::data()["autoElevateOnStartup"] = on;
+            Config::save();
+        }
+
+        void autoElevateRow(float y, bool blocked) {
+            const std::string label(I18n::tr("ui.settings.launcher.auto_elevate"));
+            bool restartBtnHovered = false;
+            if (!Platform::isElevated() && autoElevateOnStartup()) {
+                float labelEnd =
+                        mainX() + 16.0f + UiFont::width(label, UiFont::MEDIUM, UiWidgets::TEXT_CONTROL) + 12.0f;
+                float right = Page::controlRight() - 30.0f - 12.0f;
+                float btnW = Page::buttonWidth(std::string(I18n::tr("ui.settings.launcher.restart_now")), 0xf2f1);
+                restartBtnHovered = !blocked && NewUi::hit(right - btnW, y + Page::FIELD_Y, btnW, FIELD_H);
+                std::string unshown;
+                restartControls("settings#elevateRestart", right, labelEnd, y, blocked, unshown);
+            }
+            Page::label(label, y);
+            toggle("settings#autoElevate", autoElevateOnStartup, setAutoElevateOnStartup, y,
+                   blocked || restartBtnHovered);
+        }
+#endif
     }
 
     void drawLook(bool covered) {
@@ -985,7 +1014,11 @@ namespace SettingsScreen::detail {
 
     void drawAdvanced(bool covered) {
         constexpr int rows = 2;
+#if defined(_WIN32)
+        float contentH = 4 * Page::CAPTION_H + 7 * Page::ROW_H + 3 * Page::GAP;
+#else
         float contentH = 3 * Page::CAPTION_H + 6 * Page::ROW_H + 2 * Page::GAP;
+#endif
         Page::Scroll body("settings#advanced", Page::top(), MainWindow::height() - 14.0f, contentH);
         bool outside = body.begin();
         bool blocked = outside || covered;
@@ -995,6 +1028,12 @@ namespace SettingsScreen::detail {
         graphicsBackendRow(y + Page::CAPTION_H, blocked);
         graphicsStatusRow(y + Page::CAPTION_H + Page::ROW_H, blocked);
         y += Page::CAPTION_H + rows * Page::ROW_H + Page::GAP;
+#if defined(_WIN32)
+        Page::caption(std::string(I18n::tr("ui.settings.launcher.permissions_settings")), y);
+        Page::card(y + Page::CAPTION_H, 1);
+        autoElevateRow(y + Page::CAPTION_H, blocked);
+        y += Page::CAPTION_H + Page::ROW_H + Page::GAP;
+#endif
         Page::caption(std::string(I18n::tr("ui.settings.launcher.deletion_settings")), y);
         Page::card(y + Page::CAPTION_H, rows);
         deleteModeRow(y + Page::CAPTION_H, blocked);

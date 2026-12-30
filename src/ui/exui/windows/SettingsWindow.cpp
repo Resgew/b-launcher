@@ -48,6 +48,7 @@
 
 #include <core/base/fs.hpp>
 #include <core/base/i18n.hpp>
+#include <core/base/json.hpp>
 #include <core/base/strings.hpp>
 
 #include <algorithm>
@@ -195,6 +196,10 @@ namespace ForgottenMelody {
             SOURCE_MODRINTH,
             SOURCE_CURSEFORGE_LABEL,
             SOURCE_CURSEFORGE,
+            PERMISSIONS_GROUP,
+            AUTO_ELEVATE,
+            AUTO_ELEVATE_HINT,
+            AUTO_ELEVATE_RESTART,
             DELETION_GROUP,
             DELETE_MODE_LABEL,
             DELETE_MODE,
@@ -436,6 +441,9 @@ namespace ForgottenMelody {
                 {PROXY_PASSWORD_LABEL, I18n::key("ui.settings.launcher.proxy_password")},
                 {OFFLINE_LAUNCH, I18n::key("ui.settings.launcher.offline_launch")},
                 {SOURCE_ASSETS_LABEL, I18n::key("downloads.sources.assets")},
+                {PERMISSIONS_GROUP, I18n::key("ui.settings.launcher.permissions_settings")},
+                {AUTO_ELEVATE, I18n::key("ui.settings.launcher.auto_elevate")},
+                {AUTO_ELEVATE_RESTART, I18n::key("ui.settings.launcher.restart_now")},
                 {DELETION_GROUP, I18n::key("ui.settings.launcher.deletion_settings")},
                 {DELETE_MODE_LABEL, I18n::key("ui.settings.launcher.delete_mode")},
                 {DELETE_CONFIRM, I18n::key("ui.settings.launcher.delete_confirm")},
@@ -522,6 +530,7 @@ namespace ForgottenMelody {
                 {SEC_NETWORK, nullptr, "ui.settings.screen.kw.mirror_mcim", "Modrinth CurseForge MCIM"},
                 {SEC_NETWORK, "ui.settings.launcher.proxy_mode", "ui.settings.screen.kw.proxy", nullptr},
                 {SEC_NETWORK, "ui.settings.launcher.offline_launch", nullptr, nullptr},
+                {SEC_ADVANCED, "ui.settings.launcher.auto_elevate", "ui.settings.screen.kw.auto_elevate", nullptr},
                 {SEC_ADVANCED, "ui.settings.launcher.delete_mode", "ui.settings.screen.kw.delete_mode", nullptr},
                 {SEC_ADVANCED, "ui.settings.launcher.delete_confirm", "ui.settings.screen.kw.delete_confirm", nullptr},
                 {SEC_ADVANCED, "ui.settings.launcher.reset_launcher_options", "ui.settings.screen.kw.reset_launcher", nullptr},
@@ -846,6 +855,10 @@ namespace ForgottenMelody {
                         {SOURCE_MODRINTH, ControlKind::Combo},
                         {SOURCE_CURSEFORGE_LABEL, ControlKind::Label},
                         {SOURCE_CURSEFORGE, ControlKind::Combo},
+                        {PERMISSIONS_GROUP, ControlKind::Group},
+                        {AUTO_ELEVATE, ControlKind::Check},
+                        {AUTO_ELEVATE_HINT, ControlKind::Label},
+                        {AUTO_ELEVATE_RESTART, ControlKind::Button},
                         {DELETION_GROUP, ControlKind::Group},
                         {DELETE_MODE_LABEL, ControlKind::Label},
                         {DELETE_MODE, ControlKind::Combo},
@@ -996,8 +1009,8 @@ namespace ForgottenMelody {
                     MoveInto(pages.at(NETWORK_PAGE)->GetContent(), {source.label, source.control});
                 }
                 MoveInto(pages.at(RESET_PAGE)->GetContent(),
-                         {DELETION_GROUP, DELETE_MODE_LABEL, DELETE_MODE, DELETE_CONFIRM, RESET_GROUP, RESET_LABEL,
-                          RESET_SETTINGS});
+                         {PERMISSIONS_GROUP, AUTO_ELEVATE, AUTO_ELEVATE_HINT, AUTO_ELEVATE_RESTART, DELETION_GROUP,
+                          DELETE_MODE_LABEL, DELETE_MODE, DELETE_CONFIRM, RESET_GROUP, RESET_LABEL, RESET_SETTINGS});
                 MoveInto(pages.at(FEATURES_PAGE)->GetContent(),
                          {FEATURES_PAGES_GROUP, FEATURES_ACTIONS_GROUP, FEATURES_SECTIONS_GROUP});
                 MoveInto(pages.at(JAVA)->GetContent(),
@@ -1229,12 +1242,17 @@ namespace ForgottenMelody {
                         Platform::claimLaunches();
                         break;
                     case OFFLINE_LAUNCH: Network::setOfflineLaunch(Checked(OFFLINE_LAUNCH)); break;
+                    case AUTO_ELEVATE:
+                        Config::data()["autoElevateOnStartup"] = Checked(AUTO_ELEVATE);
+                        Config::save();
+                        break;
                     case DELETE_CONFIRM: Deletion::setConfirmPermanent(Checked(DELETE_CONFIRM)); break;
                     case RESET_SETTINGS: resetSettings(); return;
                     case SKIN_IMAGE_PICK: pickImage(SKIN_IMAGE, true); break;
                     case CAPE_IMAGE_PICK: pickImage(CAPE_IMAGE, true); break;
                     case WINDOW_ICON_PICK: pickImage(WINDOW_ICON, false); break;
                     case RESTART:
+                    case AUTO_ELEVATE_RESTART:
                         if (Services::busy()) break;
                         if (!Platform::restart()) {
                             message(GetHwnd(), I18n::trw("ui.settings.launcher.restart_failed"),
@@ -1803,19 +1821,26 @@ namespace ForgottenMelody {
 
                 layoutNetwork();
 
+                int autoElevateW = std::max(180, textWidth(AUTO_ELEVATE) + 32);
+                int elevateRestartW = buttonWidthFor(AUTO_ELEVATE_RESTART, 90);
                 int delLw = labelWidthFor({DELETE_MODE_LABEL}, 95, 180);
                 int resetW = buttonWidthFor(RESET_SETTINGS, 110);
-                setPageLayout(RESET_PAGE,
-                              Layout::Column(
-                                      {formGroup(DELETION_GROUP,
-                                                 {
-                                                         setting(DELETE_MODE_LABEL, {field(DELETE_MODE, 210, 28)}, delLw),
-                                                         toggle(DELETE_CONFIRM, 300),
-                                                 }),
-                                       formGroup(RESET_GROUP,
-                                                 {Layout::Row({cell(RESET_LABEL), cell(RESET_SETTINGS, resetW)},
-                                                              10, 30)})},
-                                      15));
+                setPageLayout(
+                        RESET_PAGE,
+                        Layout::Column(
+                                {formGroup(PERMISSIONS_GROUP,
+                                           {Layout::Row({field(AUTO_ELEVATE, autoElevateW, 26),
+                                                         cell(AUTO_ELEVATE_HINT, 0, 26),
+                                                         field(AUTO_ELEVATE_RESTART, elevateRestartW, 30)},
+                                                        10, 30)}),
+                                 formGroup(DELETION_GROUP,
+                                           {
+                                                   setting(DELETE_MODE_LABEL, {field(DELETE_MODE, 210, 28)}, delLw),
+                                                   toggle(DELETE_CONFIRM, 300),
+                                           }),
+                                 formGroup(RESET_GROUP,
+                                           {Layout::Row({cell(RESET_LABEL), cell(RESET_SETTINGS, resetW)}, 10, 30)})},
+                                15));
             }
 
             void layoutNetwork() {
@@ -2406,7 +2431,10 @@ namespace ForgottenMelody {
 
             void fillLauncher() {
                 Control<exui::Label>(STYLE_HINT).SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+                Control<exui::Label>(AUTO_ELEVATE_HINT).SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+                FindControl(AUTO_ELEVATE_HINT)->SetTextColor(MUTED);
                 SetChecked(ALLOW_MULTI, Config::data().value("allowMultipleInstances", true));
+                SetChecked(AUTO_ELEVATE, blb::json_bool(Config::data(), "autoElevateOnStartup", false));
                 SetText(PROXY_ADDRESS, Platform::widen(Network::proxyAddress()));
                 SetText(PROXY_USERNAME, Platform::widen(Network::proxyUsername()));
                 SetText(PROXY_PASSWORD, Platform::widen(Network::proxyPassword()));
@@ -2425,6 +2453,17 @@ namespace ForgottenMelody {
                 FindControl(STYLE_HINT)->SetTooltipText(hint);
                 FindControl(RESTART)->SetVisible(pending);
                 FindControl(RESTART)->SetEnabled(!busy);
+                bool autoElevate = blb::json_bool(Config::data(), "autoElevateOnStartup", false);
+                bool elevatePending = !Platform::isElevated() && autoElevate;
+                std::wstring elevateHint = !elevatePending
+                        ? std::wstring()
+                        : I18n::trw(busy ? I18n::key("ui.settings.launcher.restart_busy")
+                                         : I18n::key("ui.settings.launcher.restart_to_apply"));
+                SetChecked(AUTO_ELEVATE, autoElevate);
+                UpdateText(AUTO_ELEVATE_HINT, elevateHint);
+                FindControl(AUTO_ELEVATE_HINT)->SetTooltipText(elevateHint);
+                FindControl(AUTO_ELEVATE_RESTART)->SetVisible(elevatePending);
+                FindControl(AUTO_ELEVATE_RESTART)->SetEnabled(!busy);
                 FindControl(RESET_SETTINGS)->SetEnabled(!busy);
                 SetChecked(ALLOW_MULTI, Config::data().value("allowMultipleInstances", true));
                 UpdateOptions(PROXY_MODE, optionLabels(Network::PROXY_MODES),

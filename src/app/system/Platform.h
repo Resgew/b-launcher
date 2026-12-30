@@ -55,6 +55,10 @@ namespace Platform {
     bool restart();
     // A launcher started by restart waits here until the previous one has exited.
     void waitForPrevious();
+#if defined(_WIN32)
+    bool isElevated();
+    bool ensureElevation(bool autoElevate);
+#endif
     bool forwardLaunch(const std::string& key, bool quiet);
     void claimLaunches();
     void pollLaunches();

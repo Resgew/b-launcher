@@ -351,6 +351,10 @@ namespace SettingsScreen {
                  I18n::trKey("ui.settings.screen.kw.proxy").data()},
                 {SECTION_RESET, I18n::trKey("ui.settings.launcher.graphics_backend").data(),
                  I18n::trKey("ui.settings.screen.kw.graphics_backend").data()},
+#if defined(_WIN32)
+                {SECTION_RESET, I18n::trKey("ui.settings.launcher.auto_elevate").data(),
+                 I18n::trKey("ui.settings.screen.kw.auto_elevate").data()},
+#endif
                 {SECTION_RESET, I18n::trKey("ui.settings.launcher.delete_mode").data(),
                  I18n::trKey("ui.settings.screen.kw.delete_mode").data()},
                 {SECTION_RESET, I18n::trKey("ui.settings.launcher.delete_confirm").data(),
