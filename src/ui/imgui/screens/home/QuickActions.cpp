@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -73,6 +74,24 @@ namespace QuickActions {
             std::shared_ptr<Choice> inner_;
             I18n::key_id emptyKey_;
         };
+
+        bool actionVisible(const Action& action) {
+            if (std::string_view(action.id) == "mods") {
+                const Instances::Entry* entry = Instances::find(Instances::selected());
+                return entry != nullptr && Instances::hasModLoader(*entry);
+            }
+            return true;
+        }
+
+        std::vector<const Action*> visible() {
+            std::vector<const Action*> out;
+            for (const Action* item : options.shown()) {
+                if (actionVisible(*item)) {
+                    out.push_back(item);
+                }
+            }
+            return out;
+        }
 
         void perform(const std::string& id) {
             if (id == "switchVersion") {
@@ -128,11 +147,11 @@ namespace QuickActions {
     }
 
     float height() {
-        return options.shown().size() * ROW_H;
+        return visible().size() * ROW_H;
     }
 
     void draw(float x, float y, float w, bool blocked) {
-        std::vector<const Action*> list = options.shown();
+        std::vector<const Action*> list = visible();
         if (list.empty()) {
             return;
         }
