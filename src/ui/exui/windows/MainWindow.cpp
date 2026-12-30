@@ -482,7 +482,7 @@ namespace ForgottenMelody {
                     }
                     showLaunchMenu(pt);
                 } else {
-                    Game::launch(key);
+                    Game::launch(key, false, {}, {}, (GetKeyState(VK_CONTROL) & 0x8000) != 0);
                 }
                 break;
             }

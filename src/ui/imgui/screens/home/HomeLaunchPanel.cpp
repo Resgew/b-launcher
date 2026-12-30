@@ -325,7 +325,7 @@ namespace HomeLaunchPanel {
                         if (signedOut) {
                             MainWindow::showAccounts();
                         } else {
-                            Game::launch(key);
+                            Game::launch(key, false, std::string(), std::string(), NewUi::ctrlDown());
                         }
                         break;
                     case Game::State::Preparing: Game::cancel(key); break;

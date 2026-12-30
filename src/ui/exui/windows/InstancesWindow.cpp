@@ -742,7 +742,7 @@ namespace ForgottenMelody {
                             const Game::State st = Game::state(entry->key);
                             if (st == Game::State::Preparing) Game::cancel(entry->key);
                             else if (st == Game::State::Running) Game::stop(entry->key);
-                            else Game::launch(entry->key);
+                            else Game::launch(entry->key, false, {}, {}, (GetKeyState(VK_CONTROL) & 0x8000) != 0);
                         }
                         break;
                     case TEST_BTN:

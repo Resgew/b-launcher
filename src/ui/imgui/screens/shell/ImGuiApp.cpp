@@ -320,6 +320,7 @@ namespace ImGuiApp {
             }
             if (windowFocused && !wasFocused) {
                 ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, (GetKeyState(VK_SHIFT) & 0x8000) != 0);
+                ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, (GetKeyState(VK_CONTROL) & 0x8000) != 0);
             }
             wasFocused = windowFocused;
             ImGui::NewFrame();

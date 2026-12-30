@@ -417,6 +417,7 @@ namespace ImGuiApp {
             window.newFrame();
             if (windowFocused && !wasFocused) {
                 ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0);
+                ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, (SDL_GetModState() & SDL_KMOD_CTRL) != 0);
             }
             wasFocused = windowFocused;
             ImGui::NewFrame();

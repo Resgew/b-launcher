@@ -266,7 +266,7 @@ namespace Compact {
             UiRender::alphaMul = savedAlpha;
             if (pressed) {
                 switch (state) {
-                    case Game::State::Idle: LaunchButton::start(key); break;
+                    case Game::State::Idle: LaunchButton::start(key, NewUi::ctrlDown()); break;
                     case Game::State::Preparing:
                         UiSound::request(UiSound::RELEASE);
                         Game::cancel(key);

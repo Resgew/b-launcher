@@ -261,7 +261,7 @@ namespace LaunchButton {
         launchMenu(key, left, top, bottom);
     }
 
-    void start(const std::string& key) {
+    void start(const std::string& key, bool offline) {
         const Instances::Entry* entry = Instances::find(key);
         if (entry == nullptr || !entry->info.valid || Game::state(key) != Game::State::Idle) {
             return;
@@ -272,7 +272,7 @@ namespace LaunchButton {
             return;
         }
         UiSound::request(UiSound::PULSE);
-        Game::launch(key);
+        Game::launch(key, false, std::string(), std::string(), offline);
     }
 
     void progressRing(const std::string& id, float cx, float cy, uint32_t color, float value) {
@@ -427,7 +427,7 @@ namespace LaunchButton {
                     if (signedOut) {
                         MainWindow::showAccounts();
                     } else {
-                        Game::launch(key);
+                        Game::launch(key, false, std::string(), std::string(), NewUi::ctrlDown());
                     }
                     break;
                 case Game::State::Preparing: Game::cancel(key); break;
