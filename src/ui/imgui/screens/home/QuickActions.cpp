@@ -1,11 +1,9 @@
 #include "ui/imgui/screens/home/QuickActions.h"
 #include "ui/imgui/screens/home/HomeOptions.h"
 #include "ui/imgui/screens/home/HomeWidgets.h"
-#include "ui/imgui/screens/accounts/AccountsScreen.h"
-#include "ui/imgui/screens/downloads/DownloadsScreen.h"
 #include "app/system/Features.h"
-#include "app/instances/Drops.h"
 #include "app/instances/Instances.h"
+#include "ui/imgui/screens/instances/InstancePage.h"
 #include "ui/imgui/screens/shell/MainWindow.h"
 #include "ui/imgui/screens/shell/Page.h"
 #include "app/system/Platform.h"
@@ -38,16 +36,12 @@ namespace QuickActions {
         using Action = HomeOptions::Item;
 
         const Action ACTIONS[] = {
-                {"newInstance", I18n::trKey("ui.versions.download_game").data(), 0xf019},
                 {"switchVersion", I18n::trKey("ui.home.switch_version").data(), 0xf362},
-                {"addAccount", I18n::trKey("ui.accounts.login.add_account").data(), 0xf234},
-                {"downloadMods", I18n::trKey("ui.home.quick.download_mods").data(), 0xf12e},
-                {"downloadModpacks", I18n::trKey("ui.home.quick.download_modpacks").data(), 0xf187},
-                {"importModpack", I18n::trKey("ui.home.quick.import_modpack").data(), 0xf56f},
+                {"mods", I18n::trKey("ui.instances.page.mods").data(), 0xf12e},
                 {"openFolder", I18n::trKey("ui.shell.instance.open_game_dir").data(), 0xf07c},
         };
 
-        HomeOptions options(SECTION, ACTIONS, {"newInstance", "addAccount", "downloadMods"},
+        HomeOptions options(SECTION, ACTIONS, {"switchVersion", "mods", "openFolder"},
                             std::string(I18n::trKey("common.close")));
 
         class TranslatedChoice final : public Choice {
@@ -81,26 +75,20 @@ namespace QuickActions {
         };
 
         void perform(const std::string& id) {
-            if (id == "newInstance") {
-                MainWindow::startNewInstance();
-            } else if (id == "switchVersion") {
+            if (id == "switchVersion") {
                 if (Features::enabled(Features::VERSIONS)) {
                     MainWindow::showVersions();
                 }
-            } else if (id == "addAccount") {
-                MainWindow::showAccounts();
-                AccountsScreen::openAdd();
-            } else if (id == "downloadMods") {
-                DownloadsScreen::open(Addons::Kind::Mod);
-            } else if (id == "downloadModpacks") {
-                DownloadsScreen::open(Addons::Kind::Modpack);
-            } else if (id == "importModpack") {
-                std::wstring title = I18n::trw("ui.home.quick.import_modpack");
-                std::wstring filter = I18n::trw("ui.downloads.kind.modpack");
-                std::vector<std::filesystem::path> picked =
-                        Platform::pickFiles(Platform::userDirectory(), title.c_str(), filter.c_str(), L"*.zip;*.mrpack");
-                if (!picked.empty()) {
-                    Drops::importPack(picked.front());
+            } else if (id == "mods") {
+                const Instances::Entry* entry = Instances::find(Instances::selected());
+                if (entry == nullptr) {
+                    Notifications::add(Notifications::FAILED,
+                                       std::string(I18n::tr("ui.home.quick.no_instance_selected")), 2500);
+                } else if (!Instances::hasModLoader(*entry)) {
+                    Notifications::add(Notifications::FAILED,
+                                       I18n::trf("ui.home.quick.no_mod_loader", entry->info.id), 2500);
+                } else {
+                    InstancePage::showMods(entry->key);
                 }
             } else if (id == "openFolder") {
                 const Instances::Entry* entry = Instances::find(Instances::selected());

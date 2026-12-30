@@ -103,6 +103,7 @@ namespace InstancePage {
         PageTransition sections(SECTION_MAIN);
         std::string sectionKey;
         bool screenshotsFromHome = false;
+        bool modsFromHome = false;
         int placeholdersReturn = SECTION_MAIN;
 
         void openPlaceholders(int returnTo) {
@@ -1119,6 +1120,7 @@ namespace InstancePage {
                 if (Page::navRow("instance#mods", std::string(I18n::tr("ui.instances.page.mods")), value, y, blocked,
                                  Page::rowCorners(index, count), 0xf12e)) {
                     Mods::scan(entry.key);
+                    modsFromHome = false;
                     sections.go(SECTION_MODS);
                 }
                 y += Page::ROW_H;
@@ -1476,6 +1478,7 @@ namespace InstancePage {
         sections.page = SECTION_MAIN;
         sections.mix = 1.0f;
         screenshotsFromHome = false;
+        modsFromHome = false;
         placeholdersReturn = SECTION_MAIN;
     }
 
@@ -1489,6 +1492,7 @@ namespace InstancePage {
             sections.page = SECTION_MAIN;
             sections.mix = 1.0f;
             screenshotsFromHome = false;
+            modsFromHome = false;
             placeholdersReturn = SECTION_MAIN;
         }
         Instances::Entry entry = *found;
@@ -1501,7 +1505,14 @@ namespace InstancePage {
             }
         } else if (sections.page == SECTION_MODS) {
             if (InstanceMods::draw(entry)) {
-                sections.go(SECTION_MAIN);
+                if (modsFromHome) {
+                    modsFromHome = false;
+                    sections.page = SECTION_MAIN;
+                    sections.mix = 1.0f;
+                    MainWindow::showHome();
+                } else {
+                    sections.go(SECTION_MAIN);
+                }
             }
         } else if (sections.page == SECTION_EXPORT) {
             if (InstanceExport::draw(entry)) {
@@ -1589,9 +1600,21 @@ namespace InstancePage {
         MainWindow::openVersionSettings(key);
         sectionKey = key;
         screenshotsFromHome = true;
+        modsFromHome = false;
         Screenshots::scan(key);
         if (sections.page != SECTION_SCREENSHOTS) {
             sections.go(SECTION_SCREENSHOTS);
+        }
+    }
+
+    void showMods(const std::string& key) {
+        MainWindow::openVersionSettings(key);
+        sectionKey = key;
+        modsFromHome = true;
+        screenshotsFromHome = false;
+        Mods::scan(key);
+        if (sections.page != SECTION_MODS) {
+            sections.go(SECTION_MODS);
         }
     }
 

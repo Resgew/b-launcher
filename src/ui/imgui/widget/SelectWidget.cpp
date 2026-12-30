@@ -43,9 +43,14 @@ void SelectWidget::paint() {
     if (clicked()) {
         open();
     } else if (showing()) {
-        NewUi::popupAnchorX = x;
-        NewUi::popupAnchorY = y;
-        NewUi::popupWidth = w;
+        if (choice->multi()) {
+            NewUi::popupAnchorX = x + w - NewUi::popupWidth;
+            NewUi::popupAnchorY = y;
+        } else {
+            NewUi::popupAnchorX = x;
+            NewUi::popupAnchorY = y;
+            NewUi::popupWidth = w;
+        }
     }
     UiWidgets::select(id, x, y, w, choice->label(), isHovered, showing());
 }

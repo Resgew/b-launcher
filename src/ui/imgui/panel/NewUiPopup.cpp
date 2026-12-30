@@ -268,9 +268,10 @@ namespace NewUi {
         }
         float checkColumn = UiState::motion("popup#checks", popupMulti && anySelected ? 1.0f : 0.0f, 16.0f);
         float textIndent = 14.0f + 20.0f * checkColumn;
+        float widthIndent = popupMulti ? 34.0f : 14.0f;
         float sizeX =
                 std::max(popupWidth,
-                         widest + textIndent + 20 + (total > maxVisible ? 12 : 0) + (choice->reorderable() ? 24 : 0));
+                         widest + widthIndent + 20 + (total > maxVisible ? 12 : 0) + (choice->reorderable() ? 24 : 0));
         float searchH = search ? POPUP_SEARCH_H : 0.0f;
         float fullH = std::min(total, maxVisible) * 32.0f + 8.0f + searchH;
         float fitH = std::min(std::max(count, 1), maxVisible) * 32.0f + 8.0f + searchH;
